@@ -1,0 +1,11 @@
+{# Usage: include with s=<SlaStatus> label="..." done=<datetime or None> #}
+<div class="sla sla-{{ s.state }}">
+  <span class="sla-label">{{ label }}</span>
+  <div class="bar"><span style="width: {% widthratio s.used.total_seconds s.target.total_seconds 100 %}%"></span></div>
+  <span class="sla-text">
+    {% if done %}{% if s.breached %}Missed target{% else %}Met ✓{% endif %} · {{ done|date:"M j, g:i A" }}
+    {% elif s.breached %}Overdue
+    {% elif s.due_at %}Due {{ s.due_at|date:"D M j, g:i A" }}
+    {% else %}Paused while waiting on requester{% endif %}
+  </span>
+</div>

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>Service desk dashboard</h1>
+  <nav class="tabs">
+    <a href="?days=7" class="{% if d.days == 7 %}active{% endif %}">7 days</a>
+    <a href="?days=30" class="{% if d.days == 30 %}active{% endif %}">30 days</a>
+    <a href="?days=90" class="{% if d.days == 90 %}active{% endif %}">90 days</a>
+  </nav>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><span>{{ d.created }}</span>tickets opened</div>
+  <div class="kpi"><span>{{ d.resolved }}</span>resolved</div>
+  <div class="kpi"><span>{{ d.open_now }}</span>open now</div>
+  <div class="kpi"><span>{{ d.response_met_pct|default_if_none:"—" }}{% if d.response_met_pct is not None %}%{% endif %}</span>first response on time</div>
+  <div class="kpi"><span>{{ d.resolution_met_pct|default_if_none:"—" }}{% if d.resolution_met_pct is not None %}%{% endif %}</span>resolved on time</div>
+  <div class="kpi"><span>{{ d.median_resolution_h|default_if_none:"—" }}{% if d.median_resolution_h is not None %}h{% endif %}</span>median time to resolve (business hrs)</div>
+  <div class="kpi"><span>{{ d.self_service_pct|default_if_none:"—" }}{% if d.self_service_pct is not None %}%{% endif %}</span>solved with help articles</div>
+  <div class="kpi"><span>{{ d.reopened }}</span>reopened</div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Needs attention</h2>
+    {% for t in d.breached %}
+      <p><span class="badge p1">Overdue</span> <a href="{{ t.get_absolute_url }}">#{{ t.pk }} {{ t.subject }}</a> <span class="muted small">{{ t.priority_label }} · {{ t.assignee.get_username|default:"unassigned" }}</span></p>
+    {% endfor %}
+    {% for t in d.at_risk %}
+      <p><span class="badge p2">At risk</span> <a href="{{ t.get_absolute_url }}">#{{ t.pk }} {{ t.subject }}</a> <span class="muted small">{% widthratio t.sla.fraction_used 1 100 %}% of SLA used</span></p>
+    {% endfor %}
+    {% if not d.breached and not d.at_risk %}<p class="muted">Every open ticket is on track.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Open tickets by priority</h2>
+    {% for label, n in d.open_by_priority %}
+      <div class="hbar"><span class="hbar-label">{{ label }}</span><span class="hbar-track"><span style="width: {% widthratio n d.open_now 100 %}%"></span></span><span>{{ n }}</span></div>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2>What people need help with</h2>
+    {% for label, n in d.by_category %}
+      <div class="hbar"><span class="hbar-label">{{ label }}</span><span class="hbar-track"><span style="width: {% widthratio n d.created 100 %}%"></span></span><span>{{ n }}</span></div>
+    {% empty %}<p class="muted">No tickets in this period.</p>{% endfor %}
+    {% if d.triage_override_pct is not None %}<p class="muted small">Agents changed the auto-sorted category on {{ d.triage_override_pct }}% of tickets.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Open tickets per agent</h2>
+    {% for name, n in d.agent_load %}
+      <div class="hbar"><span class="hbar-label">{{ name }}</span><span class="hbar-track"><span style="width: {% widthratio n d.open_now 100 %}%"></span></span><span>{{ n }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

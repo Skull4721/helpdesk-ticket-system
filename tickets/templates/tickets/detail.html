@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}#{{ ticket.pk }} {{ ticket.subject }}{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>#{{ ticket.pk }} · {{ ticket.subject }}</h1>
+  <span>
+    <span class="badge p{{ ticket.priority }}">{{ ticket.priority_label }}</span>
+    <span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+    {% if ticket.escalated %}<span class="badge p1">Escalated</span>{% endif %}
+    {% if ticket.security_concern %}<span class="badge p1">Security</span>{% endif %}
+  </span>
+</div>
+
+<div class="grid">
+  <section>
+    <div class="card">
+      <p class="muted small">Opened by {{ ticket.requester.get_full_name|default:ticket.requester.get_username }} · {{ ticket.created_at|date:"D M j, g:i A" }}</p>
+      <p class="prewrap">{{ ticket.description }}</p>
+    </div>
+
+    {% if suggestions and not is_agent %}
+    <div class="card card-tip">
+      <h2>These might fix it right now</h2>
+      {% for a in suggestions %}
+        <details>
+          <summary>{{ a.title }}</summary>
+          <ol>{% for step in a.steps %}<li class="prewrap">{{ step }}</li>{% endfor %}</ol>
+          <form method="post" action="{% url 'tickets:self_resolve' ticket.pk a.pk %}">
+            {% csrf_token %}<button class="primary">This fixed it, close my ticket</button>
+          </form>
+        </details>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if ticket.resolution_note %}
+    <div class="card card-ok"><strong>Resolution:</strong> <span class="prewrap">{{ ticket.resolution_note }}</span></div>
+    {% endif %}
+
+    <h2>Conversation</h2>
+    {% for c in comments %}
+      <div class="comment{% if c.internal %} internal{% endif %}">
+        <div class="muted small">
+          {{ c.author.get_full_name|default:c.author.get_username }} · {{ c.created_at|date:"M j, g:i A" }}
+          {% if c.internal %}· <strong>internal note</strong>{% endif %}
+        </div>
+        <p class="prewrap">{{ c.body }}</p>
+      </div>
+    {% empty %}
+      <p class="muted">No replies yet.</p>
+    {% endfor %}
+
+    {% if ticket.status != "closed" %}
+    <form method="post" action="{% url 'tickets:comment' ticket.pk %}" class="card">
+      {% csrf_token %}
+      <label>{% if is_agent %}Reply{% else %}Add details or reply{% endif %} {{ comment_form.body }}</label>
+      {% if is_agent %}
+        <label class="check">{{ comment_form.internal }} {{ comment_form.internal.label }}</label>
+        <label class="check">{{ comment_form.wait_for_requester }} {{ comment_form.wait_for_requester.label }}</label>
+      {% endif %}
+      <button>Send</button>
+    </form>
+    {% endif %}
+
+    {% if ticket.status == "resolved" %}
+    <form method="post" action="{% url 'tickets:reopen' ticket.pk %}" class="card">
+      {% csrf_token %}
+      <label>{{ reopen_form.reason.label }} {{ reopen_form.reason }}</label>
+      <button>Reopen ticket</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Service level</h2>
+      {% include "tickets/_sla.html" with s=response_sla label="First response" done=ticket.first_response_at %}
+      {% include "tickets/_sla.html" with s=resolution_sla label="Resolution" done=ticket.resolved_at %}
+      <dl class="facts">
+        <dt>Category</dt><dd>{{ ticket.get_category_display }}{% if is_agent and not ticket.category_overridden %} <span class="muted small">(auto-sorted, {% widthratio ticket.triage_confidence 1 100 %}% sure)</span>{% endif %}</dd>
+        <dt>Team</dt><dd>{{ ticket.assignment_group }}</dd>
+        <dt>Assigned to</dt><dd>{{ ticket.assignee.get_username|default:"Not yet" }}</dd>
+        <dt>Impact / urgency</dt><dd>{{ ticket.get_impact_display }} / {{ ticket.get_urgency_display }}</dd>
+      </dl>
+    </div>
+
+    {% if is_agent and ticket.is_open %}
+    <div class="card">
+      <h2>Agent actions</h2>
+      {% if ticket.status == "new" %}
+      <form method="post" action="{% url 'tickets:start' ticket.pk %}">{% csrf_token %}<button class="primary wide">Start working</button></form>
+      {% endif %}
+      <form method="post" action="{% url 'tickets:assign' ticket.pk %}">
+        {% csrf_token %}
+        <label>{{ assign_form.assignee.label }} {{ assign_form.assignee }}</label>
+        <label>{{ assign_form.category.label }} {{ assign_form.category }}</label>
+        <button class="wide">Update</button>
+      </form>
+      <form method="post" action="{% url 'tickets:resolve' ticket.pk %}">
+        {% csrf_token %}
+        <label>{{ resolve_form.note.label }} {{ resolve_form.note }}</label>
+        <button class="primary wide">Resolve</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if events %}
+    <div class="card">
+      <h2>History</h2>
+      <ul class="history">
+        {% for e in events %}
+          <li><span class="muted small">{{ e.created_at|date:"M j, g:i A" }}</span> <code>{{ e.kind }}{% if e.detail.to %} → {{ e.detail.to }}{% endif %}</code> {{ e.actor.get_username|default:"system" }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

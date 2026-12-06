@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Queue{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>Ticket queue</h1>
+  <form method="get" class="search">
+    <input type="hidden" name="view" value="{{ view }}">
+    <input name="q" value="{{ q }}" placeholder="Search subject, text or #number">
+  </form>
+</div>
+<nav class="tabs">
+  <a href="?view=mine" class="{% if view == 'mine' %}active{% endif %}">Assigned to me</a>
+  <a href="?view=unassigned" class="{% if view == 'unassigned' %}active{% endif %}">Unassigned</a>
+  <a href="?view=escalated" class="{% if view == 'escalated' %}active{% endif %}">Escalated</a>
+  <a href="?view=all" class="{% if view == 'all' %}active{% endif %}">All open</a>
+</nav>
+<table class="table">
+  <thead><tr><th>#</th><th>Priority</th><th>Subject</th><th>Category</th><th>Status</th><th>Assignee</th><th>Resolution SLA</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr class="{% if t.sla.breached %}row-breached{% elif t.sla.at_risk %}row-risk{% endif %}">
+      <td><a href="{{ t.get_absolute_url }}">#{{ t.pk }}</a></td>
+      <td><span class="badge p{{ t.priority }}">{{ t.priority_label }}</span></td>
+      <td><a href="{{ t.get_absolute_url }}">{{ t.subject }}</a>{% if t.security_concern %} <span class="badge p1">Security</span>{% endif %}<div class="muted small">{{ t.requester.get_username }}</div></td>
+      <td>{{ t.get_category_display }}</td>
+      <td><span class="badge status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+      <td>{{ t.assignee.get_username|default:"—" }}</td>
+      <td>{% include "tickets/_sla.html" with s=t.sla label="" %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="muted">Nothing here. 🎉</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

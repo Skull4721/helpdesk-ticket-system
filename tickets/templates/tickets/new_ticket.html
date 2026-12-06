@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Report a problem{% endblock %}
+{% block content %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <h1>Report a problem</h1>
+  {{ form.non_field_errors }}
+  <label>Subject {{ form.subject }}</label>{{ form.subject.errors }}
+  <label>Details {{ form.description }}</label>{{ form.description.errors }}
+  <div class="row">
+    <fieldset><legend>{{ form.impact.label }}</legend>{{ form.impact }}</fieldset>
+    <fieldset><legend>{{ form.urgency.label }}</legend>{{ form.urgency }}</fieldset>
+  </div>
+  <p class="muted small">We use these two answers to set the priority and how fast we respond.</p>
+  <button class="primary">Submit ticket</button>
+</form>
+{% endblock %}

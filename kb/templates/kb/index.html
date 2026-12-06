@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Help articles{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>Help articles</h1>
+  <form method="get" class="search"><input name="q" value="{{ q }}" placeholder="Search, e.g. printer offline"></form>
+</div>
+{% for a in articles %}
+  <div class="card">
+    <a href="{{ a.get_absolute_url }}"><strong>{{ a.title }}</strong></a>
+    <div class="muted small">{{ a.get_category_display }} · {{ a.helpful_yes }} found this helpful</div>
+  </div>
+{% empty %}
+  <p class="muted">No articles match. <a href="{% url 'tickets:new' %}">Open a ticket</a> and we'll help.</p>
+{% endfor %}
+{% endblock %}

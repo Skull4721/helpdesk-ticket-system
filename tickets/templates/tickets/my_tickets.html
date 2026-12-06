@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My tickets{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>My tickets</h1>
+  <a class="button primary" href="{% url 'tickets:new' %}">Report a problem</a>
+</div>
+{% if tickets %}
+<table class="table">
+  <thead><tr><th>#</th><th>Subject</th><th>Status</th><th>Priority</th><th>Opened</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr>
+      <td><a href="{{ t.get_absolute_url }}">#{{ t.pk }}</a></td>
+      <td><a href="{{ t.get_absolute_url }}">{{ t.subject }}</a></td>
+      <td><span class="badge status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+      <td><span class="badge p{{ t.priority }}">{{ t.priority_label }}</span></td>
+      <td class="muted">{{ t.created_at|date:"M j, g:i A" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card">
+  <p>You haven't opened any tickets.</p>
+  <p class="muted">Tip: check the <a href="{% url 'kb:index' %}">help articles</a> first. Many common problems have a 2-minute fix.</p>
+</div>
+{% endif %}
+{% endblock %}
