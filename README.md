@@ -1,5 +1,7 @@
 # Help Desk Ticket System
 
+[![CI](https://github.com/Skull4721/helpdesk-ticket-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Skull4721/helpdesk-ticket-system/actions/workflows/ci.yml)
+
 An IT help desk where people report tech problems and a service desk team works them, built around how real service desks run: **ITIL priority, business-hours SLAs, automatic triage, escalation, and a self-service knowledge base.**
 
 It's based on the on-site IT support I did at a veterinary emergency hospital: printers going offline, locked accounts, Wi-Fi drops, and X-ray workstations that wouldn't start.
@@ -100,9 +102,30 @@ Running against PostgreSQL found a real bug that SQLite hid. SQLite ignores row 
 
 Copy `.env.example`. With `DJANGO_DEBUG=0`, the app refuses to start without a `DJANGO_SECRET_KEY` and turns on secure cookies, HTTPS redirect and HSTS. Static files are served by WhiteNoise, and `gunicorn config.wsgi` runs it.
 
+## Project layout
+
+```text
+tickets/             Ticket models, triage, priority, SLA clock, escalation job and views
+kb/                  Knowledge base articles and self-service suggestions
+config/              Django settings and URLs
+templates/, static/  HTML templates and CSS
+docs/                Screenshots
+tests/               pytest suite (rules, workflow, web)
+```
+
+## What CI checks
+
+Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
+
+- **Lint + tests (PostgreSQL)**: Ruff lint; No model changes without a migration; Django deployment checklist; Tests with coverage gate; Demo data and SLA job run cleanly
+
 ## Ideas for later
 
 - Email-to-ticket (open a ticket by emailing the help desk)
 - Train a text classifier on the recorded triage overrides
 - Asset inventory: link tickets to the computer or printer involved
 - A REST API for integrations
+
+## License
+
+MIT. See [LICENSE](LICENSE).
