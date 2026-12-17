@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/Skull4721/helpdesk-ticket-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Skull4721/helpdesk-ticket-system/actions/workflows/ci.yml)
 
-An IT help desk where people report tech problems and a service desk team works them, built around how real service desks run: **ITIL priority, business-hours SLAs, automatic triage, escalation, and a self-service knowledge base.**
+A help desk application for ticket submission, routing, ITIL-style priority, business-hours SLAs, escalation and self-service support.
 
-It's based on the on-site IT support I did at a veterinary emergency hospital: printers going offline, locked accounts, Wi-Fi drops, and X-ray workstations that wouldn't start.
+The demo includes printer, account, network and workstation support scenarios from a veterinary hospital setting.
 
 | Requester: submit a problem, get an instant fix suggestion | Agent: work the ticket with internal notes and full history |
 |---|---|
@@ -119,7 +119,7 @@ Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 
 - **Lint + tests (PostgreSQL)**: Ruff lint; No model changes without a migration; Django deployment checklist; Tests with coverage gate; Demo data and SLA job run cleanly
 
-## Ideas for later
+## Roadmap
 
 - Email-to-ticket (open a ticket by emailing the help desk)
 - Train a text classifier on the recorded triage overrides
